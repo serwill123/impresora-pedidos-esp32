@@ -2,6 +2,8 @@
 
 Los pedidos de la web de un bar salen solos, en papel, en la impresora de tickets de la cocina. En el bar solo hace falta corriente y wifi: ni ordenador encendido, ni tocar el router.
 
+![La app de prueba, la placa ESP32 encendida y el ticket de un pedido de ejemplo](docs/fotos/portada.jpg)
+
 Instalado en un bar en diciembre de 2026 y conectado a la web de pedidos de otro desarrollador.
 
 `ESP32-S3` · `C++` · `Node.js` · `API REST` · `ESC/POS`
