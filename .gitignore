@@ -1,0 +1,10 @@
+.env
+secrets.h
+node_modules/
+.pio/
+.vscode/
+servidor/datos/
+# El firmware compilado lleva las claves dentro
+servidor/fw/
+*.bin
+*.log

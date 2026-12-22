@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bar Demo · Pedidos</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#15110e;color:#f4ece4;font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:110px}
+header{padding:22px 18px 14px;background:linear-gradient(160deg,#2a1d14,#15110e)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo i{width:46px;height:46px;border-radius:12px;background:#e8731a;display:grid;place-items:center;font:900 22px Georgia,serif;font-style:normal;color:#1a0f08}
+h1{margin:0;font-size:22px;letter-spacing:.3px}
+.sub{color:#b9a898;font-size:13px}
+.chips{display:flex;gap:8px;margin-top:14px;font-size:13px}
+.chips span{background:#2b2119;border-radius:20px;padding:6px 12px;color:#e9d8c8}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:#e8731a;margin:20px 18px 10px}
+.card{display:flex;gap:12px;margin:0 14px 12px;background:#221a14;border-radius:18px;overflow:hidden}
+.card svg{width:128px;height:128px;flex:none}
+.card .t{padding:12px 12px 12px 0;display:flex;flex-direction:column;flex:1}
+.card b{font-size:18px}
+.card p{margin:4px 0 8px;color:#b9a898;font-size:13px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between}
+.pr{font-weight:800;font-size:18px}
+button{font:inherit;border:0;cursor:pointer}
+.add{background:#e8731a;color:#1a0f08;font-weight:800;border-radius:12px;padding:9px 16px}
+.qty{display:flex;align-items:center;gap:10px;background:#2f241b;border-radius:12px;padding:4px}
+.qty button{width:34px;height:34px;border-radius:9px;background:#e8731a;color:#1a0f08;font-weight:900;font-size:20px}
+.qty span{min-width:18px;text-align:center;font-weight:800}
+#bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#15110ef2;display:none}
+#bar button{width:100%;background:#e8731a;color:#1a0f08;font-weight:800;font-size:17px;padding:16px;border-radius:16px;display:flex;justify-content:space-between}
+.view{display:none}.view.on{display:block}
+.pad{padding:0 18px}
+label{display:block;margin:14px 0 6px;color:#b9a898;font-size:13px}
+input,textarea{width:100%;background:#221a14;border:1px solid #3a2d22;color:#fff;border-radius:12px;padding:14px;font:inherit}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:13px;border-radius:12px;background:#221a14;color:#e9d8c8;border:1px solid #3a2d22}
+.seg button.on{background:#e8731a;color:#1a0f08;font-weight:800;border-color:#e8731a}
+.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2f241b}
+.back{background:none;color:#e8731a;font-weight:700;padding:16px 18px}
+.ticket{background:#fbf8f2;color:#111;margin:10px auto;width:300px;padding:18px 16px;font:14px/1.4 "Courier New",monospace;box-shadow:0 10px 30px #000a;position:relative}
+.ticket:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(-45deg,transparent 6px,#fbf8f2 0) 0 0/12px 8px,linear-gradient(45deg,transparent 6px,#fbf8f2 0) 0 0/12px 8px}
+.ticket h3{text-align:center;margin:0;font-size:20px}
+.ticket hr{border:0;border-top:1px dashed #333;margin:8px 0}
+.ticket .r{display:flex;justify-content:space-between}
+.ok{text-align:center;margin:24px 18px 4px}.ok .c{width:64px;height:64px;border-radius:50%;background:#2e8b57;margin:0 auto 10px;display:grid;place-items:center;font-size:34px}
+.note{text-align:center;color:#b9a898;font-size:12px;margin:18px 24px}
+</style></head><body>
+
+<div id="v-menu" class="view on">
+<header><div class="logo"><i>B</i><div><h1>Bar Demo</h1><div class="sub">App de prueba</div></div></div></header>
+<h2>Hamburguesas</h2><div id="l1"></div>
+<h2>Para picar</h2><div id="l2"></div>
+<p class="note">Demo. Precios y fotos de ejemplo.</p>
+</div>
+
+<div id="off" style="display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:8;background:#b3261e;color:#fff;font-weight:800;padding:12px 16px;text-align:center"></div>
+<div id="toast" style="display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#2e8b57;color:#fff;font-weight:800;padding:14px 18px;border-radius:14px;z-index:9;width:90%;max-width:440px;text-align:center;box-shadow:0 8px 24px #000a"></div>
+<div id="bar"><button onclick="enviar()"><span id="bn"></span><span id="bt"></span></button></div>
+
+<script>
+const art={
+clasica:`<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#3a2414"/><ellipse cx="64" cy="44" rx="42" ry="26" fill="#d98a3a"/><ellipse cx="64" cy="38" rx="34" ry="15" fill="#eba95a"/><g fill="#f6e3b8"><ellipse cx="44" cy="34" rx="3" ry="1.6"/><ellipse cx="66" cy="28" rx="3" ry="1.6"/><ellipse cx="84" cy="36" rx="3" ry="1.6"/></g><path d="M20 66 q10 10 22 0 t22 0 t22 0 t22 0 v6 h-88z" fill="#7bb23a"/><path d="M18 72 h92 l-8 12 -10 -6 -10 8 -10 -8 -10 8 -10 -8 -10 6 -8 -6z" fill="#f2b81c"/><rect x="16" y="80" width="96" height="14" rx="7" fill="#4a2a18"/><rect x="18" y="94" width="92" height="8" rx="4" fill="#5a331d"/><path d="M20 102 h88 q0 14 -20 14 h-48 q-20 0 -20 -14z" fill="#d98a3a"/></svg>`,
+especial:`<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#2c2a1e"/><ellipse cx="64" cy="42" rx="42" ry="25" fill="#a85f1c"/><ellipse cx="64" cy="37" rx="34" ry="14" fill="#cf8330"/><g fill="#f6e3b8"><ellipse cx="46" cy="33" rx="3" ry="1.6"/><ellipse cx="68" cy="28" rx="3" ry="1.6"/><ellipse cx="86" cy="36" rx="3" ry="1.6"/></g><path d="M20 62 q10 10 22 0 t22 0 t22 0 t22 0 v6 h-88z" fill="#7bb23a"/><path d="M18 68 h92 l-6 10 -12 -6 -10 8 -10 -8 -10 8 -10 -8 -12 6z" fill="#e8861a"/><ellipse cx="64" cy="84" rx="20" ry="9" fill="#f7f1e0"/><ellipse cx="64" cy="84" rx="8" ry="5" fill="#f2b81c"/><rect x="16" y="88" width="96" height="14" rx="7" fill="#4a2a18"/><path d="M20 104 h88 q0 12 -20 12 h-48 q-20 0 -20 -12z" fill="#a85f1c"/></svg>`,
+bacon:`<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#2a2418"/><ellipse cx="64" cy="42" rx="42" ry="24" fill="#c97a2a"/><ellipse cx="64" cy="37" rx="34" ry="14" fill="#e3a14a"/><path d="M20 62 q10 10 22 0 t22 0 t22 0 t22 0 v6 h-88z" fill="#6aa332"/><path d="M18 66 q46 10 92 0 v8 q-46 12 -92 0z" fill="#e9d36a"/><path d="M22 74 h84 l-6 10 -10 -6 -10 8 -10 -8 -10 8 -10 -8 -10 6z" fill="#e8e0c8"/><rect x="16" y="82" width="96" height="14" rx="7" fill="#5a2a18"/><path d="M26 82 q38 -8 76 0" stroke="#a33" stroke-width="6" fill="none"/><path d="M20 98 h88 q0 14 -20 14 h-48 q-20 0 -20 -14z" fill="#c97a2a"/></svg>`,
+nachos:`<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#2b1f16"/><ellipse cx="64" cy="96" rx="52" ry="14" fill="#8a3a1a"/><g fill="#e8b23a" stroke="#b9801f" stroke-width="2"><path d="M20 70 l22 -26 l16 30z"/><path d="M52 76 l24 -34 l14 38z"/><path d="M84 74 l18 -22 l12 26z"/><path d="M34 84 l20 -20 l18 24z"/><path d="M70 88 l20 -18 l14 20z"/></g><path d="M34 70 q14 10 28 2 q16 8 32 -2 q-4 14 -22 14 q-12 8 -24 0 q-14 2 -14 -14z" fill="#f2b81c"/><circle cx="52" cy="72" r="5" fill="#b3261e"/><circle cx="78" cy="74" r="5" fill="#b3261e"/><circle cx="66" cy="66" r="4" fill="#3f8a2e"/><circle cx="90" cy="68" r="3.5" fill="#3f8a2e"/></svg>`};
+const P=[
+{id:'clasica',n:'Clásica',d:'Doble carne aplastada, queso fundido y salsa de la casa.',p:9.5,l:1},
+{id:'especial',n:'Especial',d:'Carne jugosa, cheddar, huevo y salsa casera.',p:11,l:1},
+{id:'bacon',n:'Bacon',d:'Carne, queso, bacon y cebolla.',p:11.5,l:1},
+{id:'nachos',n:'Nachos',d:'Con queso, carne, pico de gallo y guacamole.',p:8,l:2}];
+const q={},$=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
+function pintar(){for(const k of [1,2])$('l'+k).innerHTML=P.filter(x=>x.l==k).map(x=>`<div class="card">${art[x.id]}<div class="t"><b>${x.n}</b><p>${x.d}</p><div class="row"><span class="pr">${eur(x.p)}</span>${q[x.id]?`<div class="qty"><button onclick="c('${x.id}',-1)">−</button><span>${q[x.id]}</span><button onclick="c('${x.id}',1)">+</button></div>`:`<button class="add" onclick="c('${x.id}',1)">Añadir</button>`}</div></div></div>`).join('');
+ const n=P.reduce((a,x)=>a+(q[x.id]||0),0),t=P.reduce((a,x)=>a+(q[x.id]||0)*x.p,0);
+ $('bar').style.display=n?'block':'none';$('bn').textContent='Enviar pedido ('+n+')';$('bt').textContent=eur(t);}
+function c(id,d){q[id]=Math.max(0,(q[id]||0)+d);pintar();}
+function tot(){return P.reduce((a,x)=>a+(q[x.id]||0)*x.p,0)}
+let busy=0,jobId='',online=true;
+function aviso(t,col,fijo){const e=$('toast');e.textContent=t;e.style.background=col||'#2e8b57';e.style.display='block';clearTimeout(aviso.t);if(!fijo)aviso.t=setTimeout(()=>e.style.display='none',7000)}
+async function estado(){try{const s=await(await fetch('/status',{cache:'no-store'})).json();online=s.online;
+ const b=$('off');b.style.display=online?'none':'block';b.textContent=online?'':(!s.placa?'⚠️ Impresora de cocina DESCONECTADA':!s.impresora?'⚠️ La placa no ve la impresora (¿apagada o cable suelto?)':!s.papel?'⚠️ La impresora se ha quedado SIN PAPEL':'⚠️ Impresora no disponible')+(s.queued?' · '+s.queued+' pedido'+(s.queued>1?'s':'')+' esperando':'')+'. Los pedidos se guardan y salen cuando vuelva.';document.body.style.paddingTop=online?'':b.offsetHeight+'px'}catch(e){}}
+estado();setInterval(estado,8000);
+async function enviar(){if(!tot()||busy)return;busy=1;$('bn').textContent='Enviando…';$('bt').textContent='';
+ const fin=m=>{busy=0;pintar();if(m)alert(m)};
+ const pin=localStorage.pin||prompt('Código del local');if(!pin)return fin();
+ try{const r=await fetch('/order',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin,items:P.filter(x=>q[x.id]).map(x=>({id:x.id,q:q[x.id]}))})});
+  const j=await r.json();if(!r.ok){if(r.status==401&&localStorage.pin){localStorage.removeItem('pin');busy=0;return enviar()}if(r.status==401)localStorage.removeItem('pin');return fin(j.error||'No se pudo enviar el pedido')}
+  localStorage.pin=pin;jobId=j.id;for(const k in q)delete q[k];busy=0;pintar();
+  aviso('⏳ Pedido Nº '+j.num+' recibido. Imprimiendo en cocina…','#8a6d1a',1);seguir(j.id,j.num)}catch(e){return fin('Sin conexión. El pedido NO se ha enviado. Inténtalo otra vez.')}}
+async function seguir(id,num){for(let i=0;id==jobId;i++){
+  try{const s=await(await fetch('/job/'+id,{cache:'no-store'})).json();
+   if(s.state=='impreso'){aviso('✅ Pedido Nº '+num+' impreso en cocina');return}
+   if(s.state=='error'){aviso('❌ Pedido Nº '+num+': la impresora dio un error. Avisa en cocina.','#b3261e',1);return}
+   if(!s.online&&i>1){aviso('⚠️ Pedido Nº '+num+' guardado, pero la impresora está desconectada. Saldrá cuando vuelva.','#b3261e',1)}
+   else if(i>20){aviso('⏳ Pedido Nº '+num+' en cola, todavía no ha salido','#8a6d1a',1)}}catch(x){}
+  await new Promise(r=>setTimeout(r,i<20?1500:5000));if(i>400)return}}
+pintar();
+</script></body></html>
